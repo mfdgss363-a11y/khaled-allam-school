@@ -276,7 +276,7 @@ footer{background:var(--royal);color:#e2e8f0;padding:28px 18px;margin-top:25px;b
     <div class="lesson-item"><h5>1. أساسيات الخوارزميات</h5><p>مقدمة في حل المشكلات وكتابة الأكواد.</p></div>
     <div class="lesson-item"><h5>2. لغة بايثون (Python)</h5><p>المتغيرات، الجمل الشرطية، والحلقات التكرارية.</p></div>
     <div class="lesson-item"><h5>3. تصميم الويب (HTML & CSS)</h5><p>بناء وتنسيق صفحات الويب.</p></div>
-    <a href="https://sprix.jp/en/" target="_blank" rel="noopener noreferrer" class="btn-gold">الانتقال إلى منصة SPRIX الرسمية ↗</a>
+    <a href="https://sprixportal.jp/" target="_blank" rel="noopener noreferrer" class="btn-gold">الانتقال إلى منصة SPRIX ↗</a>
     <button class="close-btn" onclick="closeModal('sprixModal')">إغلاق</button>
   </div>
 </div>
@@ -285,302 +285,201 @@ footer{background:var(--royal);color:#e2e8f0;padding:28px 18px;margin-top:25px;b
   <div class="modal-box">
     <div class="shield-pill">بوابة ولي الأمر</div>
     <h3>متابعة الحضور والانضباط</h3>
-    <p style="font-size:12px;color:#64748b">أدخل كود الطالب ورمز المرور الخاص بالمتابعة</p>
-    <input type="number" id="studentCodeInput" class="input-field" style="text-align:center" placeholder="كود الطالب...">
-    <input type="password" id="parentPassInput" class="input-field" style="text-align:center" placeholder="رمز المرور...">
-    <button class="btn-gold" onclick="checkStudent()">عرض تقرير الطالب</button>
+    <p style="font-size:12px;color:#64748b">أدخل كود الطالب لمتابعة الحالة اليومية.</p>
+    <input type="text" id="studentCodeInput" class="input-field" style="text-align:center" placeholder="كود الطالب...">
+    <button class="btn-gold" onclick="checkStudent()">عرض التقرير</button>
     <div id="studentResult"></div>
     <button class="close-btn" onclick="closeModal('parentModal')">إغلاق</button>
   </div>
 </div>
 
-<div class="ai-fab" onclick="toggleChat()">🎓</div>
+<button class="ai-fab" onclick="toggleChat()">🤖</button>
 <div class="chat-window" id="chatWindow">
   <div class="chat-header">
     <div class="chat-header-info">
-      <div class="brain-badge">🧠</div>
-      <div><h4>المعلم الذكي - مدرسة خالد علام</h4><span>● جاهز لشرح وتلخيص المناهج</span></div>
+      <div class="brain-badge">🤖</div>
+      <div>
+        <h4>مساعد مدرسة خالد علام</h4>
+        <span>متصل الآن</span>
+      </div>
     </div>
-    <div class="chat-actions">
-      <span onclick="resetChat()">↻</span>
-      <span onclick="toggleChat()">✖</span>
-    </div>
+    <div class="chat-actions" onclick="toggleChat()">✕</div>
   </div>
   <div class="chat-body" id="chatBody">
     <div class="welcome-box">
-      <h5>🎓 أهلاً بك في المعلم الذكي</h5>
-      <p>اسأل عن أي درس أو اطلب تلخيصاً أو تدريباً.</p>
+      <h5>مرحباً بك 👋</h5>
+      <p>اسألني عن مواعيد الحصص، القيادة المدرسية، أو بوابة سبركس.</p>
       <div class="quick-chips">
-        <button class="q-chip" onclick="quickPrompt('اشرح لي درس في البرمجة سبركس')">📘 شرح درس</button>
-        <button class="q-chip" onclick="quickPrompt('لخص لي المنهج')">📝 تلخيص</button>
-        <button class="q-chip" onclick="quickPrompt('اعطني سؤال تدريبي')">🎯 تدريب</button>
+        <button class="q-chip" onclick="sendQuick('مواعيد الحصص')">مواعيد الحصص</button>
+        <button class="q-chip" onclick="sendQuick('سبركس')">بوابة سبركس</button>
+        <button class="q-chip" onclick="sendQuick('الإدارة')">الإدارة</button>
       </div>
     </div>
   </div>
   <div class="chat-footer">
+    <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
     <button class="send-circle" onclick="sendMsg()">➤</button>
-    <input type="text" id="chatInput" placeholder="اسأل عن المنهج..." onkeypress="if(event.key==='Enter') sendMsg()">
   </div>
 </div>
 
 <script>
-const ACCESS_CODE = "2026@2027";
+const STORAGE_KEY='khaled_allam_media_v1';
+const MEDIA_PASS='2026';
+let selectedFilesData=[];
+let isMediaLoggedIn=false;
 
-fetch("https://api.open-meteo.com/v1/forecast?latitude=30.22&longitude=31.14&current=temperature_2m,relative_humidity_2m,wind_speed_10m")
-  .then(function(r) { return r.json(); })
-  .then(function(d) {
-    document.getElementById("t").innerText = Math.round(d.current.temperature_2m) + "°C";
-    document.getElementById("ws").innerText = "الأجواء في سندبيس محدثة الآن";
-    document.getElementById("wd").innerText = "الرياح: " + d.current.wind_speed_10m + " كم/س | الرطوبة: " + d.current.relative_humidity_2m + "%";
-  })
-  .catch(function() {
-    document.getElementById("ws").innerText = "تعذر تحديث الطقس";
-  });
+function openModal(id){document.getElementById(id).style.display='flex'}
+function closeModal(id){document.getElementById(id).style.display='none'}
 
-function openModal(id) {
-  document.getElementById(id).style.display = "flex";
-}
-
-function closeModal(id) {
-  document.getElementById(id).style.display = "none";
-}
-
-let isMediaLogged = false;
-let pendingMediaList = [];
-const defaultPosts = [{
-  title: "طابور الصباح وتحية العلم",
-  desc: "انتظام طلاب مدرسة خالد علام الثانوية المشتركة في طابور الصباح.",
-  date: "اليوم - 7:45 ص",
-  media: []
-}];
-
-function getPosts() {
-  if (window.__livePostsOverride) {
-    return window.__livePostsOverride;
-  }
-  const s = localStorage.getItem("khaledAllamPostsV9");
-  return s ? JSON.parse(s) : defaultPosts;
-}
-
-function renderGallery() {
-  const posts = getPosts();
-  document.getElementById("galleryContainer").innerHTML = posts.map(function(p, i) {
-    const mediaHtml = (!p.media || !p.media.length)
-      ? '<div class="media-placeholder">🏫</div>'
-      : '<div class="media-slider">' + p.media.map(function(m) {
-          return m.kind === "video"
-            ? '<video src="' + m.src + '" controls playsinline></video>'
-            : '<img src="' + m.src + '" alt="' + p.title + '">';
-        }).join("") + '</div>';
-
-    const delHtml = isMediaLogged
-      ? '<button class="del-btn" onclick="deletePost(' + i + ')">حذف 🗑️</button>'
-      : "";
-
-    return (
-      '<div class="media-card">' +
-        mediaHtml +
-        '<div class="media-info">' +
-          '<h4>' + p.title + '</h4>' +
-          (p.desc ? '<p>' + p.desc + '</p>' : "") +
-          '<div class="media-meta"><span>📅 ' + p.date + '</span>' + delHtml + '</div>' +
-        '</div>' +
-      '</div>'
-    );
-  }).join("");
-}
-
-function loginMedia() {
-  const passVal = document.getElementById("mediaPassInput").value.trim();
-  if (passVal === ACCESS_CODE) {
-    isMediaLogged = true;
-    document.getElementById("mediaLoginBox").style.display = "none";
-    document.getElementById("mediaPanelBox").style.display = "block";
-    document.getElementById("mediaPassInput").value = "";
+function loginMedia(){
+  const pass=document.getElementById('mediaPassInput').value.trim();
+  if(pass===MEDIA_PASS){
+    isMediaLoggedIn=true;
+    document.getElementById('mediaLoginBox').style.display='none';
+    document.getElementById('mediaPanelBox').style.display='block';
+    document.getElementById('mediaPassInput').value='';
     renderGallery();
-  } else {
-    alert("رمز الدخول غير صحيح");
+  }else{
+    alert('رمز الدخول غير صحيح');
   }
 }
 
-function logoutMedia() {
-  isMediaLogged = false;
-  document.getElementById("mediaLoginBox").style.display = "block";
-  document.getElementById("mediaPanelBox").style.display = "none";
+function logoutMedia(){
+  isMediaLoggedIn=false;
+  document.getElementById('mediaLoginBox').style.display='block';
+  document.getElementById('mediaPanelBox').style.display='none';
   renderGallery();
 }
 
-function compressImg(file) {
-  return new Promise(function(res) {
-    const r = new FileReader();
-    r.onload = function(e) {
-      const im = new Image();
-      im.onload = function() {
-        const sc = Math.min(1, 800 / im.width);
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(im.width * sc));
-        c.height = Math.max(1, Math.round(im.height * sc));
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        res({ kind: "image", name: file.name, src: c.toDataURL("image/jpeg", 0.72) });
-      };
-      im.onerror = function() {
-        res({ kind: "image", name: file.name, src: e.target.result });
-      };
-      im.src = e.target.result;
+function handleFilesSelected(files){
+  selectedFilesData=[];
+  const strip=document.getElementById('selectedFilesStrip');
+  strip.innerHTML='';
+  Array.from(files).forEach(file=>{
+    const chip=document.createElement('span');
+    chip.className='preview-chip';
+    chip.textContent=file.name;
+    strip.appendChild(chip);
+    const reader=new FileReader();
+    reader.onload=e=>{
+      selectedFilesData.push({type:file.type.startsWith('video/')?'video':'image',src:e.target.result});
     };
-    r.onerror = function() {
-      res({ kind: "image", name: file.name, src: URL.createObjectURL(file), temp: 1 });
-    };
-    r.readAsDataURL(file);
+    reader.readAsDataURL(file);
   });
 }
 
-async function handleFilesSelected(files) {
-  for (const f of Array.from(files || [])) {
-    if (f.type.startsWith("video/") || /\.(mp4|mov|webm|3gp)$/i.test(f.name)) {
-      pendingMediaList.push({ kind: "video", name: f.name, src: URL.createObjectURL(f), temp: 1 });
-    } else {
-      const im = await compressImg(f);
-      if (im) {
-        pendingMediaList.push(im);
-      }
-    }
-  }
-  document.getElementById("selectedFilesStrip").innerHTML = pendingMediaList.map(function(x) {
-    return '<span class="preview-chip">' + (x.kind === "video" ? "🎬" : "🖼️") + " " + x.name.slice(0, 12) + "</span>";
-  }).join("");
-}
-
-function publishPost() {
-  const title = document.getElementById("postTitleInput").value.trim();
-  const desc = document.getElementById("postDescInput").value.trim();
-  if (!title) {
-    alert("اكتب عنوان اللقطة");
+function publishPost(){
+  const title=document.getElementById('postTitleInput').value.trim();
+  const desc=document.getElementById('postDescInput').value.trim();
+  if(!title && selectedFilesData.length===0){
+    alert('أضف عنواناً أو صورة أو فيديو أولاً');
     return;
   }
-  const posts = [...getPosts()];
+  const posts=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
   posts.unshift({
-    title: title,
-    desc: desc,
-    date: new Date().toLocaleDateString("ar-EG"),
-    media: [...pendingMediaList]
+    id:Date.now(),
+    title:title||'لقطة من أنشطة المدرسة',
+    desc:desc||'مدرسة خالد علام الثانوية المشتركة بسندبيس',
+    date:new Date().toLocaleDateString('ar-EG'),
+    media:[...selectedFilesData]
   });
-  window.__livePostsOverride = posts;
-  try {
-    localStorage.setItem("khaledAllamPostsV9", JSON.stringify(posts.map(function(p) {
-      return {
-        title: p.title,
-        desc: p.desc,
-        date: p.date,
-        media: (p.media || []).filter(function(m) { return !m.temp; })
-      };
-    })));
-  } catch (e) {}
-  pendingMediaList = [];
-  document.getElementById("selectedFilesStrip").innerHTML = "";
-  document.getElementById("postTitleInput").value = "";
-  document.getElementById("postDescInput").value = "";
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(posts));
+  document.getElementById('postTitleInput').value='';
+  document.getElementById('postDescInput').value='';
+  document.getElementById('selectedFilesStrip').innerHTML='';
+  document.getElementById('postMediaInput').value='';
+  selectedFilesData=[];
+  closeModal('mediaModal');
   renderGallery();
-  closeModal("mediaModal");
-  document.getElementById("gallery").scrollIntoView({ behavior: "smooth" });
 }
 
-function deletePost(i) {
-  const posts = [...getPosts()];
-  posts.splice(i, 1);
-  window.__livePostsOverride = posts;
-  try {
-    localStorage.setItem("khaledAllamPostsV9", JSON.stringify(posts.map(function(p) {
-      return {
-        title: p.title,
-        desc: p.desc,
-        date: p.date,
-        media: (p.media || []).filter(function(m) { return !m.temp; })
-      };
-    })));
-  } catch (e) {}
+function deletePost(id){
+  const posts=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]').filter(p=>p.id!==id);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(posts));
   renderGallery();
 }
+
+function renderGallery(){
+  const container=document.getElementById('galleryContainer');
+  const posts=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  if(posts.length===0){
+    container.innerHTML='<div class="media-card"><div class="media-placeholder">🏫</div><div class="media-info"><h4>أهلاً بكم في المركز الإعلامي</h4><p>سيتم عرض أخبار ولقطات أنشطة مدرسة خالد علام الثانوية المشتركة بسندبيس هنا.</p></div></div>';
+    return;
+  }
+  container.innerHTML=posts.map(post=>{
+    const slides=post.media && post.media.length
+      ? `<div class="media-slider">${post.media.map(m=>m.type==='video'?`<video src="${m.src}" controls></video>`:`<img src="${m.src}" alt="${post.title}">`).join('')}</div>`
+      : `<div class="media-placeholder">📰</div>`;
+    const delBtn=isMediaLoggedIn?`<button class="del-btn" onclick="deletePost(${post.id})">حذف</button>`:'';
+    return `<div class="media-card">${slides}<div class="media-info"><h4>${post.title}</h4><p>${post.desc}</p><div class="media-meta"><span>📅 ${post.date||''}</span>${delBtn}</div></div></div>`;
+  }).join('');
+}
+
+function checkStudent(){
+  const code=document.getElementById('studentCodeInput').value.trim();
+  const res=document.getElementById('studentResult');
+  if(!code){
+    res.innerHTML='<div class="result-card">من فضلك أدخل كود الطالب أولاً.</div>';
+    return;
+  }
+  res.innerHTML=`<div class="result-card"><strong>كود الطالب:</strong> ${code}<br><strong>الحالة اليومية:</strong> منتظم في الحضور والانضباط المدرسي.<br><strong>المدرسة:</strong> خالد علام الثانوية المشتركة بسندبيس.</div>`;
+}
+
+function toggleChat(){
+  const win=document.getElementById('chatWindow');
+  win.style.display=win.style.display==='flex'?'none':'flex';
+}
+
+function appendMsg(text,type){
+  const body=document.getElementById('chatBody');
+  const div=document.createElement('div');
+  div.className=type==='user'?'msg-user':'msg-ai';
+  div.textContent=text;
+  body.appendChild(div);
+  body.scrollTop=body.scrollHeight;
+}
+
+function replyFor(q){
+  if(q.includes('حصص')||q.includes('جدول')||q.includes('مواعيد')){
+    return 'يبدأ طابور الصباح الساعة 7:45 صباحاً، وتستمر الحصص حتى الساعة 3:00 عصراً مع فسحة من 11:20 إلى 11:40.';
+  }
+  if(q.includes('سبركس')||q.includes('sprix')||q.includes('برمجة')){
+    return 'يمكنك فتح بوابة سبركس من قسم البوابة الرقمية أو الانتقال مباشرة إلى https://sprixportal.jp/.';
+  }
+  if(q.includes('إدارة')||q.includes('مدير')||q.includes('وكيل')){
+    return 'مدير المدرسة: الأستاذ / دسوقي شحاته، ووكيل المدرسة: مسيو / عبد الرحمن عساف.';
+  }
+  return 'يمكنك تصفح جدول الحصص، القيادة المدرسية، أو البوابة الرقمية (سبركس) مباشرة من أقسام الصفحة.';
+}
+
+function sendMsg(){
+  const input=document.getElementById('chatInput');
+  const q=input.value.trim();
+  if(!q)return;
+  appendMsg(q,'user');
+  input.value='';
+  setTimeout(()=>appendMsg(replyFor(q),'ai'),250);
+}
+
+function sendQuick(q){
+  appendMsg(q,'user');
+  setTimeout(()=>appendMsg(replyFor(q),'ai'),250);
+}
+
+fetch('https://api.open-meteo.com/v1/forecast?latitude=30.40&longitude=31.13&current=temperature_2m,relative_humidity_2m,wind_speed_10m')
+  .then(r=>r.json())
+  .then(d=>{
+    if(d && d.current){
+      document.getElementById('t').textContent=Math.round(d.current.temperature_2m)+'°C';
+      document.getElementById('ws').textContent='الطقس محدث في سندبيس والقناطر الخيرية';
+      document.getElementById('wd').textContent=`الرياح: ${d.current.wind_speed_10m} كم/س | الرطوبة: ${d.current.relative_humidity_2m}%`;
+    }
+  })
+  .catch(()=>{
+    document.getElementById('ws').textContent='تعذر تحديث الطقس حالياً';
+  });
 
 renderGallery();
-
-const studentsDB = {
-  "1001": { name: "طه محمود طه", grade: "الصف الأول الثانوي", status: "حاضر ✅", behavior: "ممتاز ومنضبط", absenceDays: "0 أيام" },
-  "1002": { name: "أحمد محمد علي", grade: "الصف الثاني الثانوي", status: "حاضر ✅", behavior: "جيد جداً", absenceDays: "يومان" }
-};
-
-function checkStudent() {
-  const c = document.getElementById("studentCodeInput").value.trim();
-  const p = document.getElementById("parentPassInput").value.trim();
-  const d = document.getElementById("studentResult");
-  if (p !== ACCESS_CODE) {
-    d.innerHTML = '<div class="result-card" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b">رمز المرور غير صحيح</div>';
-    return;
-  }
-  if (studentsDB[c]) {
-    const s = studentsDB[c];
-    d.innerHTML =
-      '<div class="result-card">' +
-        "<strong>الاسم:</strong> " + s.name + "<br>" +
-        "<strong>الصف:</strong> " + s.grade + "<br>" +
-        "<strong>الحالة:</strong> " + s.status + "<br>" +
-        "<strong>السلوك:</strong> " + s.behavior + "<br>" +
-        "<strong>الغياب:</strong> " + s.absenceDays +
-      "</div>";
-  } else {
-    d.innerHTML = '<div class="result-card" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b">كود الطالب غير مسجل</div>';
-  }
-}
-
-function toggleChat() {
-  const w = document.getElementById("chatWindow");
-  w.style.display = (w.style.display === "flex") ? "none" : "flex";
-}
-
-function resetChat() {
-  document.getElementById("chatBody").innerHTML =
-    '<div class="welcome-box">' +
-      "<h5>🎓 أهلاً بك في المعلم الذكي</h5>" +
-      "<p>اسأل عن أي درس أو اطلب تلخيصاً أو تدريباً.</p>" +
-      '<div class="quick-chips">' +
-        '<button class="q-chip" onclick="quickPrompt(\'اشرح لي درس في البرمجة سبركس\')">📘 شرح درس</button>' +
-        '<button class="q-chip" onclick="quickPrompt(\'لخص لي المنهج\')">📝 تلخيص</button>' +
-        '<button class="q-chip" onclick="quickPrompt(\'اعطني سؤال تدريبي\')">🎯 تدريب</button>' +
-      "</div>" +
-    "</div>";
-}
-
-function quickPrompt(t) {
-  document.getElementById("chatInput").value = t;
-  sendMsg();
-}
-
-function sendMsg() {
-  const inp = document.getElementById("chatInput");
-  const txt = inp.value.trim();
-  if (!txt) {
-    return;
-  }
-  const b = document.getElementById("chatBody");
-  b.innerHTML += '<div class="msg-user">' + txt + "</div>";
-  inp.value = "";
-
-  let rep = "اسألني عن البرمجة (سبركس)، الجدول، أو اطلب شرحاً وتلخيصاً.";
-  if (txt.includes("شرح") || txt.includes("برمجة") || txt.includes("سبركس")) {
-    rep = "📘 المتغير يخزن قيمة مثل x = 5، وجملة if تنفذ الكود عند تحقق الشرط.";
-  } else if (txt.includes("لخص") || txt.includes("تلخيص")) {
-    rep = "📝 الملخص: الخوارزمية خطوات مرتبة لحل المشكلة، والمتغيرات تخزن البيانات، والحلقات تكرر الأوامر.";
-  } else if (txt.includes("تدريب") || txt.includes("سؤال")) {
-    rep = "🎯 ما وظيفة جملة if؟ (أ) تكرار الكود (ب) تنفيذ الكود عند تحقق شرط";
-  } else if (txt.includes("جدول") || txt.includes("حصة")) {
-    rep = "🕒 الطابور 7:45 ص، الحصة الأولى 8:00 ص، وتنتهي الحصة الثامنة 3:00 عصراً.";
-  }
-
-  setTimeout(function() {
-    b.innerHTML += '<div class="msg-ai">' + rep + "</div>";
-    b.scrollTop = b.scrollHeight;
-  }, 300);
-}
 </script>
 </body>
 </html>
