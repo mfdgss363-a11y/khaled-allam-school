@@ -199,12 +199,21 @@ footer{background:var(--royal);color:#e2e8f0;padding:28px 18px;margin-top:25px;b
 <div class="sec" id="services">
   <div class="shield-pill">💻 الخدمات الرقمية المتاحة</div>
   <h3>منظومة خدمات الطلاب وأولياء الأمور</h3>
+
   <div class="srv-card">
     <h2 style="color:var(--royal);letter-spacing:2px">SPRIX PORTAL</h2>
     <h4 style="margin-top:8px">بوابة التعليم التقني - سبركس</h4>
     <p style="font-size:13px;color:#64748b;margin-top:4px">منهج البرمجة وتقنية المعلومات للمرحلة الثانوية</p>
     <button class="btn-gold" onclick="openModal('sprixModal')">دخول البوابة</button>
   </div>
+
+  <div class="srv-card">
+    <div style="font-size:34px">📚</div>
+    <h4>الكتب والتقييمات</h4>
+    <p style="font-size:13px;color:#64748b;margin-top:4px">الوصول المباشر إلى الكتب الدراسية والتقييمات الإلكترونية الرسمية.</p>
+    <a href="https://studentbooks.moe.gov.eg/" target="_blank" rel="noopener noreferrer" class="btn-gold">فتح الكتب والتقييمات ↗</a>
+  </div>
+
   <div class="srv-card">
     <div style="font-size:34px">📋</div>
     <h4>متابعة انضباط الطلاب</h4>
@@ -231,6 +240,7 @@ footer{background:var(--royal);color:#e2e8f0;padding:28px 18px;margin-top:25px;b
       <a href="#services">البوابة الرقمية</a>
       <a href="#staff">القيادة</a>
       <a href="javascript:void(0)" onclick="openModal('sprixModal')">بوابة سبركس</a>
+      <a href="https://studentbooks.moe.gov.eg/" target="_blank" rel="noopener noreferrer">الكتب والتقييمات</a>
     </div>
     <div class="footer-col">
       <h4>🎧 تواصل معنا</h4>
@@ -312,6 +322,7 @@ footer{background:var(--royal);color:#e2e8f0;padding:28px 18px;margin-top:25px;b
       <div class="quick-chips">
         <button class="q-chip" onclick="sendQuick('مواعيد الحصص')">مواعيد الحصص</button>
         <button class="q-chip" onclick="sendQuick('سبركس')">بوابة سبركس</button>
+        <button class="q-chip" onclick="sendQuick('الكتب والتقييمات')">الكتب والتقييمات</button>
         <button class="q-chip" onclick="sendQuick('الإدارة')">الإدارة</button>
       </div>
     </div>
@@ -446,10 +457,13 @@ function replyFor(q){
   if(q.includes('سبركس')||q.includes('sprix')||q.includes('برمجة')){
     return 'يمكنك فتح بوابة سبركس من قسم البوابة الرقمية أو الانتقال مباشرة إلى https://sprixportal.jp/.';
   }
+  if(q.includes('كتب')||q.includes('تقييم')||q.includes('تقييمات')){
+    return 'يمكنك الوصول إلى الكتب والتقييمات من قسم البوابة الرقمية عبر الرابط https://studentbooks.moe.gov.eg/.';
+  }
   if(q.includes('إدارة')||q.includes('مدير')||q.includes('وكيل')){
     return 'مدير المدرسة: الأستاذ / دسوقي شحاته، ووكيل المدرسة: مسيو / عبد الرحمن عساف.';
   }
-  return 'يمكنك تصفح جدول الحصص، القيادة المدرسية، أو البوابة الرقمية (سبركس) مباشرة من أقسام الصفحة.';
+  return 'يمكنك تصفح جدول الحصص، القيادة المدرسية، أو البوابة الرقمية (سبركس والكتب والتقييمات) مباشرة من أقسام الصفحة.';
 }
 
 function sendMsg(){
